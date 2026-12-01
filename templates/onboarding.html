@@ -682,6 +682,7 @@ pre.code{margin:10px 0 0;padding:12px 14px;background:#fff;border:1px solid #e4e
           </div>
 
           <div style="display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 14px">
+            <label class="check"><input class="u-check" type="checkbox" id="ob_ev_written" {% if cfg.notify.events.written %}checked{% endif %}>新文章写完</label>
             <label class="check"><input class="u-check" type="checkbox" id="ob_ev_start" {% if cfg.notify.events.start %}checked{% endif %}>开始处理</label>
             <label class="check"><input class="u-check" type="checkbox" id="ob_ev_success" {% if cfg.notify.events.success %}checked{% endif %}>发布成功</label>
             <label class="check"><input class="u-check" type="checkbox" id="ob_ev_error" {% if cfg.notify.events.error %}checked{% endif %}>异常 / Bug 告警</label>
@@ -1258,6 +1259,7 @@ document.getElementById('ob-save-bark-btn').addEventListener('click', async func
       key: document.getElementById('ob_bark_key').value.trim(),
       server: document.getElementById('ob_bark_server').value.trim(),
       group: document.getElementById('ob_bark_group').value.trim(),
+      ev_written: document.getElementById('ob_ev_written').checked,
       ev_start: document.getElementById('ob_ev_start').checked,
       ev_success: document.getElementById('ob_ev_success').checked,
       ev_error: document.getElementById('ob_ev_error').checked

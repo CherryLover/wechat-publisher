@@ -9,14 +9,15 @@ import json
 import logging
 import os
 from collections import OrderedDict
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Request
 
 from . import tenant
 from .notion_publish import TRIGGER_STATUS, publish_page
-from .notion_source import NotionSource
+from .notion_source import NotionError, NotionSource
+from .notify import notify_event
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,9 @@ _locks: dict[tuple[str, str], asyncio.Lock] = {}
 
 # 全局发布并发保护，避免多人同时生图压爆容器内存
 _publish_sem = asyncio.Semaphore(4)
+
+# 创建后这么久以内收到事件，就认为是「刚写完」（AI 一次写入：创建 ≈ 写完）
+FRESH_WINDOW = timedelta(minutes=10)
 
 # 运行期统计（按 user_id 隔离）
 _stats_by_user: dict[str, dict] = {}
@@ -155,6 +159,29 @@ async def _handle_page_event(user_id: str, page_id: str) -> None:
             _inflight.discard(key)
 
 
+def _is_fresh(page: dict) -> bool:
+    """页面是否刚创建（Notion 的 created_time 只精确到分钟）"""
+    created = datetime.fromisoformat(page["created_time"].replace("Z", "+00:00"))
+    return datetime.now(timezone.utc) - created < FRESH_WINDOW
+
+
+async def _announce_written(user_id: str, page_id: str) -> None:
+    """后台任务：新页面写完 → Bark 提醒一次"""
+    source = _get_source(user_id)
+    if not source:
+        return
+    try:
+        page = await source.get_page(page_id)
+    except NotionError as e:
+        logger.warning("读取新页面失败 %s (%s): %s", page_id[:8], user_id, e)
+        return
+    if not (_is_fresh(page) and _remember(user_id, f"written:{page_id}")):
+        return
+    title = NotionSource.prop_text(page, "标题") or "(无标题)"
+    logger.info("新文章写完 %s (%s)", page_id[:8], user_id)
+    await notify_event("written", "新文章写好了", f"「{title}」已写入 Notion，可以去看了。", user_id=user_id)
+
+
 async def _process_webhook(request: Request, user_id: str):
     if not tenant.is_user_active(user_id):
         raise HTTPException(status_code=403, detail="账号已被停用")
@@ -221,6 +248,7 @@ async def _process_webhook(request: Request, user_id: str):
         status_prop = (properties.get("状态") or {}).get("select") or {}
         if status_prop.get("name") != TRIGGER_STATUS:
             st["skipped"] += 1
+            asyncio.create_task(_announce_written(user_id, page_id))
             return {"ok": True, "skipped": "status=%s" % status_prop.get("name")}
 
     st["accepted"] += 1

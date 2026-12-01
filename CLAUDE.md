@@ -277,6 +277,12 @@ wechat-publisher/
 **新增文件**：`src/auth.py`
 **修改文件**：`src/main.py`, `src/mcp_server.py`, `templates/preview.html`, `templates/articles.html`
 
+**新文章写完提醒**（2026-12-01，`src/notion_webhook.py`）：
+- 触发源是 Notion **数据库自动化**（`source=automation`）发到 `/notion/webhook`，需在 Notion 里配两个触发器：「状态变更」和「添加页面」
+- 状态 = `发布` → 走发布；其它状态 → 读页面，创建时间在 `FRESH_WINDOW`（10 分钟）内则发一次 Bark（事件 `written`，设置页可关）
+- 前提：AI 一次写入整篇，创建 ≈ 写完；人手慢慢写的页面会在刚建时就提醒
+- 去重只在内存里，容器重启后同一页面可能再提醒一次
+
 **待实现**：
 - [ ] 封面图支持指定（目前用随机图片）
 - [ ] 本地图片定期清理（7 天过期）

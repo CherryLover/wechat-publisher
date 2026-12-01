@@ -905,6 +905,7 @@ async def onboarding_step_notify(request: Request):
             "group": str(data.get("group") or data.get("bark_group") or "公众号发布").strip() or "公众号发布",
         },
         "events": {
+            "written": _as_bool(data.get("ev_written")),
             "start": _as_bool(data.get("ev_start")),
             "success": _as_bool(data.get("ev_success")),
             "error": _as_bool(data.get("ev_error")),
@@ -1087,6 +1088,7 @@ async def save_settings(request: Request):
                 "group": (form.get("bark_group") or "公众号发布").strip(),
             },
             "events": {
+                "written": form.get("ev_written") == "on",
                 "start": form.get("ev_start") == "on",
                 "success": form.get("ev_success") == "on",
                 "error": form.get("ev_error") == "on",

@@ -363,7 +363,7 @@ main{max-width:1280px;margin:0 auto;padding:18px 24px 44px}
         </div>
         <div class="node-sub">
           {% if notify_enabled %}
-          已订阅：{% if notify_events.start %}开始 {% endif %}{% if notify_events.success %}成功 {% endif %}{% if notify_events.error %}失败{% endif %}
+          已订阅：{% if notify_events.written %}写完 {% endif %}{% if notify_events.start %}开始 {% endif %}{% if notify_events.success %}成功 {% endif %}{% if notify_events.error %}失败{% endif %}
           {% else %}
           未开启，可在设置页配置 Bark 设备 Key
           {% endif %}

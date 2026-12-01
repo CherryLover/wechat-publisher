@@ -357,6 +357,7 @@ input.u-check:checked::before{transform:scale(1)}
               </div>
             </div>
             <div class="checks" style="margin-top:4px">
+              <label class="check"><input class="u-check" type="checkbox" name="ev_written" {% if cfg.notify.events.written %}checked{% endif %}>新文章写完</label>
               <label class="check"><input class="u-check" type="checkbox" name="ev_start" {% if cfg.notify.events.start %}checked{% endif %}>开始处理</label>
               <label class="check"><input class="u-check" type="checkbox" name="ev_success" {% if cfg.notify.events.success %}checked{% endif %}>发布成功</label>
               <label class="check"><input class="u-check" type="checkbox" name="ev_error" {% if cfg.notify.events.error %}checked{% endif %}>异常 / Bug 告警</label>

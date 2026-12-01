@@ -55,7 +55,7 @@ TENANT_DEFAULTS: dict[str, Any] = {
             "server": "https://api.day.app",
             "group": "公众号发布",
         },
-        "events": {"start": True, "success": True, "error": True},
+        "events": {"written": True, "start": True, "success": True, "error": True},
     },
     # 用户级 AI 配图偏好（API Key / 模型等由平台统一提供，在 config.json 管理）
     "ai_images": {

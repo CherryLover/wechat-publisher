@@ -60,7 +60,7 @@ async def notify_event(
     level: str = "active",
     user_id: str = "owner",
 ) -> None:
-    """按事件开关决定是否推送（event: start / success / error）"""
+    """按事件开关决定是否推送（event: written / start / success / error）"""
     cfg = tenant.get_tenant_config(user_id)
     events = ((cfg.get("notify") or {}).get("events")) or {}
     if not events.get(event, False):
